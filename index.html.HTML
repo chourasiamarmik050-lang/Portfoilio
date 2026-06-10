@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marmik Chourasia — Portfolio 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght=0,300;0,400;0,600;1,300&family=DM+Sans:wght=300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+:root{
+  --bg:#07090e;
+  --bg2:rgba(19, 22, 30, 0.45);
+  --bg3:#131722;
+  --surface:rgba(31, 36, 51, 0.6);
+  --border:rgba(255,255,255,0.05);
+  --border2:rgba(255,255,255,0.12);
+  --text:#F0EDE8;--text2:#C5C2BC;--text3:#6E727A;
+  --teal:#6bf2eb;--teal-d:#1d5350;
+  --gold:#E5C180;--gold-d:#5c4726;
+  --rose:#ECA197;--rose-d:#5e2a26;
+  --sage:#94d19a;--sage-d:#264429;
+  --glow: rgba(229, 193, 128, 0.15);
+}
+
+/* ── GHIBLI/VINTAGE CINEMATIC PALETTE OVERRIDES ── */
+body.ghibli-lens {
+  --bg: #141b16;
+  --bg3: #1a241d;
+  --bg2: rgba(26, 36, 29, 0.55);
+  --text: #f4f0e6;
+  --text2: #cbd5c5;
+  --text3: #6b7c65;
+  --teal: #8cb89f;
+  --gold: #dfb15b;
+  --border: rgba(140, 184, 159, 0.08);
+  --border2: rgba(140, 184, 159, 0.2);
+}
+ 
+html,body{width:100%;height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;transition: background 0.8s ease, color 0.8s ease;}
+ 
+/* ── LIGHTING OVERLAY ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(95, 196, 190, 0.04) 0%, transparent 60%);
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+
+/* ── VINTAGE FILM GRAIN SHEET ── */
+#grain-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  transition: opacity 0.8s ease;
+}
+body.ghibli-lens #grain-canvas { opacity: 0.15; }
+
+/* ── CURSOR PARTICLE CANVAS ── */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  pointer-events: none;
+}
+
+/* ── CUTE ROAMING DOODLES ── */
+.doodle-char {
+  position: fixed;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0.28;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+  transition: transform 0.2s ease-out, opacity 0.5s ease;
+}
+.doodle-char svg { width: 100%; height: 100%; }
+
+/* ── CINEMATIC LENS TOGGLE SWITCH ── */
+.lens-toggle {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--border2); background: rgba(255,255,255,0.02);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px; transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+.lens-toggle:hover { border-color: var(--gold); background: rgba(229, 193, 128, 0.05); transform: rotate(30deg); }
+.lens-toggle svg { width: 18px; height: 18px; fill: none; stroke: var(--text2); stroke-width: 1.5; transition: stroke 0.4s; }
+.lens-toggle:hover svg { stroke: var(--gold); }
+body.ghibli-lens .lens-toggle { border-color: var(--gold); background: rgba(229,193,128,0.1); }
+body.ghibli-lens .lens-toggle svg { stroke: var(--gold); }
+
+/* ── INTRO SCREEN (With dynamic exit states) ── */
+#intro{
+  position:fixed;inset:0;z-index:9999;
+  background:#07090e;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition: opacity 1.4s cubic-bezier(0.76, 0, 0.24, 1), 
+              visibility 1.4s cubic-bezier(0.76, 0, 0.24, 1);
+}
+#intro.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+ 
+.intro-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 1.2s cubic-bezier(0.76, 0, 0.24, 1), filter 1.2s ease;
+}
+#intro.hide .intro-content-wrapper {
+  transform: scale(2.2);
+  filter: blur(15px);
+}
+
+.intro-particles{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen;}
+.intro-particles span{
+  position:absolute;border-radius:50%;
+  animation:particleFloat linear infinite;
+  opacity:0;
+}
+ 
+.intro-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:110px;font-weight:300;
+  color:var(--text);letter-spacing:-0.03em;
+  position:relative;z-index:2;
+  text-shadow: 0 0 40px rgba(255,255,255,0.1);
+  opacity:0;animation:introFadeIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+.intro-logo em{font-style:italic;color:var(--gold);font-weight:400;}
+ 
+.intro-sub{
+  font-size:11px;letter-spacing:0.4em;text-transform:uppercase;
+  color:var(--text3);margin-top:10px;
+  position:relative;z-index:2;
+  opacity:0;animation:introFadeIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+}
+ 
+.intro-line{
+  width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin-top:40px;position:relative;z-index:2;
+  animation:introLine 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+}
+ 
+.intro-progress-wrap{
+  margin-top:32px;width:200px;height:2px;
+  background:rgba(255,255,255,0.03);border-radius:1px;
+  position:relative;z-index:2;
+  opacity:0;animation:introFadeIn 0.8s ease 1s forwards;
+}
+.intro-progress{
+  height:100%;border-radius:1px;width:0;
+  background:linear-gradient(90deg,var(--teal),var(--gold));
+  box-shadow: 0 0 10px var(--gold);
+  transition:width 0.08s linear;
+}
+ 
+.intro-enter{
+  margin-top:48px;padding:14px 42px;
+  background:transparent;border:1px solid var(--border2);
+  border-radius:4px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.2em;
+  text-transform:uppercase;cursor:pointer;
+  transition:all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  position:relative;z-index:2;
+  opacity:0;pointer-events:none;
+}
+.intro-enter.ready{opacity:0.6;pointer-events:all;}
+.intro-enter.ready:hover{opacity:1;background:var(--text);color:#07090e;border-color:var(--text);transform:translateY(-2px);box-shadow:0 20px 40px rgba(255,255,255,0.05);}
+ 
+@keyframes introFadeIn{from{opacity:0;transform:translateY(20px);filter:blur(5px);}to{opacity:1;transform:translateY(0);filter:blur(0);}}
+@keyframes introLine{from{width:0;opacity:0;}to{width:260px;opacity:0.5;}}
+@keyframes particleFloat{
+  0%{transform:translateY(105vh) scale(0);opacity:0;}
+  20%{opacity:0.6;}
+  80%{opacity:0.6;}
+  100%{transform:translateY(-5vh) scale(1);opacity:0;}
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(148,209,154,0.3);}50%{box-shadow:0 0 0 8px rgba(148,209,154,0);}}
+ 
+/* ── MAIN APP ── */
+#app{
+  position:fixed;inset:0;opacity:0;visibility:hidden;
+  /* Syncs flawlessly with the exit time benchmarks of the loader screen wrapper */
+  transition:opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1) 0.6s, visibility 0s linear 1.8s;
+  z-index: 2;
+}
+#app.show{opacity:1;visibility:visible;}
+ 
+#canvas3d{position:fixed;inset:0;z-index:0;opacity:0.75;filter: contrast(1.05);}
+ 
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;left:0;top:0;width:80px;height:100vh;
+  z-index:100;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;padding:32px 0;
+  background:rgba(7, 9, 14, 0.6);backdrop-filter:blur(30px);
+  border-right:1px solid var(--border);
+}
+.nav-brand{
+  position:absolute;top:36px;
+  font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;
+  color:var(--gold);letter-spacing:0.15em;
+  writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);
+}
+.nav-items{display:flex;flex-direction:column;gap:12px;}
+.nav-btn{
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid transparent;background:transparent;
+  cursor:pointer;display:flex;
+  align-items:center;justify-content:center;
+  transition:all 0.5s cubic-bezier(0.16, 1, 0.3, 1);position:relative;
+}
+.nav-btn:hover,.nav-btn.active{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.08);transform:scale(1.05);}
+.nav-btn .nav-dot{width:5px;height:5px;border-radius:50%;background:var(--text3);transition:all 0.4s ease;}
+.nav-btn.active .nav-dot,.nav-btn:hover .nav-dot{background:var(--gold);transform:scale(1.4);box-shadow:0 0 12px var(--gold);}
+.nav-tooltip{
+  position:absolute;left:60px;background:#131722;border:1px solid var(--border2);
+  color:var(--text);font-size:10px;letter-spacing:0.2em;padding:6px 14px;
+  border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;
+  transition:all 0.3s ease;text-transform:uppercase;transform:translateX(-5px);
+}
+.nav-btn:hover .nav-tooltip{opacity:1;transform:translateX(0);}
+.nav-bottom{position:absolute;bottom:36px; display: flex; flex-direction: column; align-items: center;}
+.nav-line{width:1px;height:50px;background:linear-gradient(to bottom,transparent,var(--text3),transparent);}
+ 
+/* ── PAGE SYSTEM WITH 3D PANEL TURN TRANSITIONS ── */
+.page-container{
+  position:fixed;left:80px;top:0;right:0;bottom:88px;
+  overflow:hidden;
+  perspective: 2000px;
+}
+.page{
+  position:absolute;inset:0;
+  display:flex;align-items:center;
+  padding:40px 80px 40px 60px;
+  opacity:0;
+  transform-origin: left center;
+  transform: translateX(100px) rotateY(45deg) scale(0.9) translateZ(-200px);
+  filter: blur(15px);
+  transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), 
+              transform 1s cubic-bezier(0.2, 0.8, 0.2, 1), 
+              filter 0.9s ease;
+  pointer-events:none;overflow-y:auto;
+}
+.page::-webkit-scrollbar{width:2px;}
+.page::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+.page.active{
+  opacity:1;
+  transform: translateX(0) rotateY(0deg) scale(1) translateZ(0);
+  filter: blur(0);
+  pointer-events:all;
+}
+.page.exit-to-left{
+  opacity:0;
+  transform-origin: left center;
+  transform: translateX(-100px) rotateY(-45deg) scale(0.92) translateZ(-300px);
+  filter: blur(15px);
+}
+ 
+/* ── PAGE INDICATORS ── */
+.page-indicator{
+  position:fixed;right:32px;top:50%;transform:translateY(-50%);
+  z-index:100;display:flex;flex-direction:column;gap:12px;
+}
+.pi-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(255,255,255,0.15);cursor:pointer;
+  transition:all 0.4s ease;border:none;
+}
+.pi-dot.active{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.5);}
+.pi-dot:hover{background:var(--text2);}
+ 
+/* ── INFO BAR ── */
+.info-bar{
+  position:fixed;bottom:0;left:80px;right:0;height:88px;z-index:50;
+  background:rgba(7, 9, 14, 0.75);backdrop-filter:blur(30px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:stretch;overflow:hidden;
+}
+.info-card{
+  flex:1;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:center;
+  padding:0 32px;border-right:1px solid var(--border);
+  transition:all 0.4s ease;cursor:default;position:relative;
+}
+.info-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--gold);transition:width 0.6s cubic-bezier(0.16, 1, 0.3, 1);}
+.info-card:hover::after{width:100%;}
+.info-card:hover{background:rgba(255,255,255,0.01);}
+.info-card:last-child{border-right:none;}
+.info-label{font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.info-label svg{width:12px;height:12px;stroke:var(--text3);fill:none;stroke-width:1.5;flex-shrink:0;}
+.info-value{font-size:12px;color:var(--text2);line-height:1.4;font-weight:400;}
+.info-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{padding:4px 12px;border-radius:4px;font-size:10px;font-weight:500;border:1px solid;white-space:nowrap;letter-spacing:0.02em;}
+.chip-teal{border-color:rgba(107,242,235,0.15);color:var(--teal);background:rgba(107,242,235,0.03);}
+.chip-rose{border-color:rgba(236,161,151,0.15);color:var(--rose);background:rgba(236,161,151,0.03);}
+.chip-sage{border-color:rgba(148,209,154,0.15);color:var(--sage);background:rgba(148,209,154,0.03);}
+.chip-gold{border-color:rgba(229,193,128,0.15);color:var(--gold);background:rgba(229,193,128,0.03);}
+ 
+/* ── PAGE NAV ARROWS ── */
+.page-nav{
+  position:fixed;bottom:112px;right:32px;z-index:100;
+  display:flex;gap:8px;
+}
+.pnav-btn{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--border2);background:rgba(19, 22, 30, 0.5);
+  backdrop-filter: blur(10px);
+  color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pnav-btn:hover{background:var(--text);color:#07090e;border-color:var(--text);transform:scale(1.05);}
+.pnav-btn:disabled{opacity:0.15;cursor:default;transform:none;}
+ 
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:112px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:#131722;border:1px solid var(--border2);color:var(--text);
+  padding:14px 24px;border-radius:4px;font-size:12px;letter-spacing:0.05em;
+  box-shadow:0 30px 60px rgba(0,0,0,0.4);z-index:9999;
+  opacity:0;transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);pointer-events:none;
+  display:flex;align-items:center;gap:10px;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);flex-shrink:0;box-shadow: 0 0 8px var(--sage);}
+ 
+/* ── SECTION TAGS ── */
+.section-tag{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--teal);margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+.section-tag::before{content:'';width:20px;height:1px;background:var(--teal);opacity:0.7;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4.5vw,50px);font-weight:300;line-height:1.15;color:var(--text);margin-bottom:20px;letter-spacing:-0.01em;}
+ 
+/* ═══════════════ PAGE 1 — HERO ═══════════════ */
+#p-hero{flex-direction:row;gap:40px;}
+.hero-left{flex:1;display:flex;flex-direction:column;justify-content:center;}
+.year-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:4px;padding:6px 16px;font-size:10px;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:24px;width:fit-content;}
+.year-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold);}
+.hero-name{font-family:'Cormorant Garamond',serif;font-size:clamp(56px,6.5vw,84px);font-weight:300;line-height:0.95;color:var(--text);margin-bottom:16px;letter-spacing:-0.02em;}
+.hero-name em{font-style:italic;color:var(--gold);font-weight:300;}
+.hero-title{font-size:14px;font-weight:400;color:var(--text3);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:28px;}
+.hero-desc{font-size:14px;line-height:1.9;color:var(--text2);max-width:460px;margin-bottom:40px;font-weight:300;}
+.hero-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.btn-primary{padding:14px 32px;background:var(--text);color:#07090e;border:none;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);text-decoration:none;display:inline-block;}
+.btn-primary:hover{background:var(--gold);transform:translateY(-2px);box-shadow:0 20px 40px rgba(229,193,128,0.15);}
+.btn-ghost{padding:14px 32px;background:transparent;color:var(--text2);border:1px solid var(--border2);border-radius:4px;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+.btn-ghost:hover{border-color:var(--text);color:var(--text);transform:translateY(-2px);background:rgba(255,255,255,0.02);}
+.btn-ghost svg{width:14px;height:14px;fill:currentColor;flex-shrink:0;}
+ 
+.hero-right{flex-shrink:0;width:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.photo-frame{width:260px;height:340px;border-radius:4px;overflow:hidden;background:#131722;border:1px solid var(--border2);box-shadow:0 40px 80px rgba(0,0,0,0.5);transform:perspective(1000px) rotateY(-8deg) rotateX(4deg);transition:all 0.8s cubic-bezier(0.16, 1, 0.3, 1);position:relative;}
+.photo-frame::after {content:'';position:absolute;inset:0;background:linear-gradient(to bottom, transparent 60%, rgba(7,9,14,0.6));}
+.photo-frame:hover{transform:perspective(1000px) rotateY(0) rotateX(0) scale(1.02);border-color:rgba(255,255,255,0.25);box-shadow:0 50px 90px rgba(0,0,0,0.6);}
+.photo-frame img{width:100%;height:100%;object-fit:cover;object-position:center top;filter: grayscale(15%) contrast(1.05);transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);}
+.photo-frame:hover img {transform: scale(1.03);}
+.photo-badge{margin-top:24px;display:flex;justify-content:center;}
+.badge-inner{background:rgba(19, 22, 30, 0.5);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:4px;padding:8px 16px;box-shadow:0 10px 30px rgba(0,0,0,0.2);display:flex;align-items:center;gap:8px;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 2s infinite;}
+.badge-text{font-size:11px;color:var(--text2);letter-spacing:0.05em;}
+ 
+/* scroll hint */
+.scroll-hint-page{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;opacity:0.4;transition:all 0.4s;}
+.scroll-hint-page:hover{opacity:0.9;transform:translateX(-50%) translateY(2px);}
+.scroll-hint-page span{font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text3);}
+.scroll-hint-page .arr{font-size:14px;color:var(--gold);animation:bounce 2s ease infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(5px);}}
+ 
+/* ── PAGE 2 — ABOUT COLUMN CAROUSEL ── */
+#p-about { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.about-stage {
+  width: 100%;
+  max-width: 960px;
+  height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2000px;
+  position: relative;
+}
+.about-track {
+  width: 580px;
+  height: 100px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+.about-block {
+  position: absolute;
+  width: 580px;
+  height: 94px;
+  left: 0;
+  top: 0;
+  background: var(--bg2);
+  backdrop-filter: blur(25px);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  backface-visibility: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+.about-block:nth-child(1) { transform: rotateX(0deg) translateZ(180px); }
+.about-block:nth-child(2) { transform: rotateX(90deg) translateZ(180px); }
+.about-block:nth-child(3) { transform: rotateX(180deg) translateZ(180px); }
+.about-block:nth-child(4) { transform: rotateX(270deg) translateZ(180px); }
+
+.about-block-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; font-weight: 500; }
+.about-block-text { font-size: 13px; line-height: 1.6; color: var(--text2); font-weight: 300; }
+.about-control-hint { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+
+/* ── PAGE 3 — 3D CAROUSEL SKILLS WITH EXTENSIVE SPEC DETAILS ── */
+#p-skills { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.carousel-stage {
+  width: 100%;
+  max-width: 960px;
+  height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2000px;
+  position: relative;
+  margin-top: 10px;
+}
+.carousel-track {
+  width: 280px;
+  height: 380px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+.skill-card {
+  position: absolute;
+  width: 280px;
+  height: 370px;
+  left: 0;
+  top: 0;
+  background: var(--bg2);
+  backdrop-filter: blur(25px);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+
+.skill-card:nth-child(1) { transform: rotateY(0deg) translateZ(380px); }
+.skill-card:nth-child(2) { transform: rotateY(60deg) translateZ(380px); }
+.skill-card:nth-child(3) { transform: rotateY(120deg) translateZ(380px); }
+.skill-card:nth-child(4) { transform: rotateY(180deg) translateZ(380px); }
+.skill-card:nth-child(5) { transform: rotateY(240deg) translateZ(380px); }
+.skill-card:nth-child(6) { transform: rotateY(300deg) translateZ(380px); }
+
+/* Holographic reflection rules engine */
+.about-block::before, .skill-card::before, .project-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(125deg, transparent 15%, rgba(107,242,235,0.15) 35%, rgba(229,193,128,0.22) 48%, rgba(236,161,151,0.15) 65%, transparent 85%);
+  background-size: 200% 200%; background-position: var(--holo-x, 50%) var(--holo-y, 50%);
+  mix-blend-mode: color-dodge; opacity: 0; z-index: 5; pointer-events: none; transition: opacity 0.4s ease;
+}
+.about-block:hover::before, .skill-card:hover::before, .project-card:hover::before { opacity: 1; }
+.about-block:hover, .skill-card:hover, .project-card:hover { border-color: rgba(107,242,235,0.3); box-shadow: 0 30px 70px rgba(7,9,14,0.8); }
+
+.skill-icon{font-size: 22px; margin-bottom: 10px; display: block; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));}
+.skill-name{font-family: 'Cormorant Garamond',serif; font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 4px;}
+.skill-desc{font-size: 12px; color: var(--text3); line-height: 1.6; font-weight: 300; margin-bottom: 12px;}
+
+.skill-details-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; border-top: 1px solid rgba(255,255,255,0.03); padding-top: 10px; }
+.skill-detail-item { font-size: 11px; color: var(--text2); display: flex; justify-content: space-between; font-weight: 300; }
+.skill-detail-item span { color: var(--text3); font-weight: 400; }
+
+.skill-level{margin-top: auto; height: 1px; background: rgba(255,255,255,0.04); position: relative;}
+.skill-fill{height: 100%; background: linear-gradient(90deg,var(--teal),var(--gold)); width: 0; transition: width 1.8s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative;}
+.skill-fill::after {content: ''; position: absolute; right: 0; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold);}
+
+.carousel-control-wrap { position: absolute; width: 100%; display: flex; justify-content: space-between; padding: 0 40px; pointer-events: none; z-index: 10; }
+.c-nav-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border2);
+  background: rgba(19,22,30,0.8); backdrop-filter: blur(8px); color: var(--text2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  pointer-events: auto; transition: all 0.4s; font-weight: bold;
+}
+.c-nav-btn:hover { background: var(--text); color: #07090e; border-color: var(--text); transform: scale(1.1); }
+
+/* ── PAGE 4 — PROJECTS CAROUSEL STAGE ── */
+#p-projects { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.project-card {
+  position: absolute;
+  width: 300px;
+  height: 410px;
+  left: 0;
+  top: 0;
+  background: var(--bg2);
+  backdrop-filter: blur(25px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+.project-card:nth-child(1) { transform: rotateY(0deg) translateZ(320px); }
+.project-card:nth-child(2) { transform: rotateY(120deg) translateZ(320px); }
+.project-card:nth-child(3) { transform: rotateY(240deg) translateZ(320px); }
+
+.project-img-frame{width:100%;height:130px;border-radius:4px;overflow:hidden;margin-bottom:16px;border:1px solid var(--border);background:#131722;position:relative;}
+.project-img-frame img{width:100%;height:100%;object-fit:cover;filter: contrast(1.02) brightness(0.95);}
+.project-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.project-icon{font-size:20px;}
+.project-code-link{color:var(--text3);text-decoration:none;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;}
+.project-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--text);margin-bottom:8px;}
+.project-desc{font-size:12.5px;line-height:1.7;color:var(--text2);margin-bottom:18px;flex-grow:1;font-weight:300;}
+.project-tech{display:flex;gap:6px;flex-wrap:wrap;}
+ 
+/* ── PAGE 5 — EDUCATION ── */
+.edu-card{background:var(--bg2);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:6px;padding:48px;width:100%;transition:all 0.6s cubic-bezier(0.16, 1, 0.3, 1);}
+.edu-card:hover{box-shadow:0 40px 90px rgba(0,0,0,0.4);border-color:var(--border2);}
+.edu-degree{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:var(--text);margin-bottom:8px;}
+.edu-college{font-size:15px;color:var(--teal);margin-bottom:6px;letter-spacing:0.05em;font-weight:400;}
+.edu-status{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:8px;margin-bottom:36px;text-transform:uppercase;letter-spacing:0.05em;}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--sage);animation:pulse 2s infinite;}
+.dream-section{margin-top:36px;padding-top:36px;border-top:1px solid var(--border);}
+.dream-text{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:300;font-style:italic;color:var(--gold);line-height:1.65;max-width:620px;}
+.dream-companies{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;}
+.company-tag{padding:8px 20px;border-radius:4px;border:1px solid var(--border);font-size:12px;color:var(--text2);background:rgba(255,255,255,0.01);transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);cursor:default;font-weight:300;}
+.company-tag:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);background:rgba(229,193,128,0.02);}
+ 
+/* ── PAGE 6 — CONTACT ── */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;}
+.contact-item{background:var(--bg2);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:6px;padding:24px;display:flex;align-items:center;gap:20px;text-decoration:none;color:inherit;transition:all 0.5s cubic-bezier(0.16, 1, 0.3, 1);cursor:pointer;}
+.contact-item:hover{border-color:rgba(255,255,255,0.2);transform:translateY(-3px);box-shadow:0 30px 60px rgba(0,0,0,0.3);background:rgba(19,22,30,0.65);}
+.contact-icon-wrap{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,0.02);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.4s;}
+.contact-item:hover .contact-icon-wrap {border-color:var(--teal);background:rgba(107,242,235,0.03);}
+.contact-icon-wrap svg{width:18px;height:18px;stroke:var(--teal);fill:none;stroke-width:1.5;}
+.contact-icon-wrap.li svg{stroke:none;fill:#B8B4AE;transition:fill 0.4s;}
+.contact-item:hover .contact-icon-wrap.li svg {fill:#0A66C2;}
+.contact-label{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;font-weight:500;}
+.contact-value{font-size:13px;color:var(--text2);font-weight:300;}
+</style>
+</head>
+<body>
+
+<!-- ── OVERLAY INTERACTIVE LAYERS ── -->
+<canvas id="grain-canvas"></canvas>
+<canvas id="particle-canvas"></canvas>
+
+<!-- ═══════════ CUTE VECTOR DOODLES ═══════════ -->
+<div class="doodle-char" id="doodle1" style="width: 44px; height: 44px;">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+    <circle cx="8.5" cy="10.5" r="1.5" fill="currentColor"/>
+    <circle cx="15.5" cy="10.5" r="1.5" fill="currentColor"/>
+    <path d="M8 16.5s1.5 1.5 4 1.5 4-1.5 4-1.5"/>
+    <path d="M2 12h2m16 0h2M12 2v2m0 16v2"/>
+  </svg>
+</div>
+
+<div class="doodle-char" id="doodle2" style="width: 38px; height: 38px;">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+    <path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"/>
+  </svg>
+</div>
+
+<div class="doodle-char" id="doodle3" style="width: 42px; height: 42px;">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+    <path d="M2 22c0 0 4-4 7-5 4-1.33 9 1 13-3 4-4-1-11-1-11s-7-2-11 2c-4 4-1.67 9-3 13-1 3-5 7-5 7z"/>
+    <path d="M9 17c4-4 8-6 12-10"/>
+  </svg>
+</div>
+ 
+<!-- ── INTRO SCREEN ── -->
+<div id="intro">
+  <div class="intro-particles" id="particles"></div>
+  <div class="intro-content-wrapper">
+    <div class="intro-logo">M<em>C</em></div>
+    <div class="intro-sub">Marmik Chourasia &nbsp;·&nbsp; Portfolio 2026</div>
+    <div class="intro-line"></div>
+    <div class="intro-progress-wrap">
+      <div class="intro-progress" id="introProgress"></div>
+    </div>
+    <button class="intro-enter" id="introEnter" onclick="enterPortfolio()">Enter Experience ↗</button>
+  </div>
+</div>
+ 
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <canvas id="canvas3d"></canvas>
+ 
+  <nav class="sidebar">
+    <div class="nav-brand">MC</div>
+    <div class="nav-items">
+      <button class="nav-btn active" onclick="goPage(0)" aria-label="Home">
+        <div class="nav-dot"></div><span class="nav-tooltip">Home</span>
+      </button>
+      <button class="nav-btn" onclick="goPage(1)" aria-label="About">
+        <div class="nav-dot"></div><span class="nav-tooltip">About</span>
+      </button>
+      <button class="nav-btn" onclick="goPage(2)" aria-label="Skills">
+        <div class="nav-dot"></div><span class="nav-tooltip">Skills</span>
+      </button>
+      <button class="nav-btn" onclick="goPage(3)" aria-label="Projects">
+        <div class="nav-dot"></div><span class="nav-tooltip">Projects</span>
+      </button>
+      <button class="nav-btn" onclick="goPage(4)" aria-label="Education">
+        <div class="nav-dot"></div><span class="nav-tooltip">Education</span>
+      </button>
+      <button class="nav-btn" onclick="goPage(5)" aria-label="Contact">
+        <div class="nav-dot"></div><span class="nav-tooltip">Contact</span>
+      </button>
+    </div>
+    <div class="nav-bottom">
+      <button class="lens-toggle" onclick="toggleGhibliLens()" title="Toggle Vintage Cinematic Lens">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      </button>
+      <div class="nav-line"></div>
+    </div>
+  </nav>
+ 
+  <div class="page-indicator">
+    <button class="pi-dot active" onclick="goPage(0)" title="Home"></button>
+    <button class="pi-dot" onclick="goPage(1)" title="About"></button>
+    <button class="pi-dot" onclick="goPage(2)" title="Skills"></button>
+    <button class="pi-dot" onclick="goPage(3)" title="Projects"></button>
+    <button class="pi-dot" onclick="goPage(4)" title="Education"></button>
+    <button class="pi-dot" onclick="goPage(5)" title="Contact"></button>
+  </div>
+ 
+  <div class="page-nav">
+    <button class="pnav-btn" id="prevBtn" onclick="goPage(currentPage-1)" disabled>&#8592;</button>
+    <button class="pnav-btn" id="nextBtn" onclick="goPage(currentPage+1)">&#8594;</button>
+  </div>
+ 
+  <div class="page-container">
+ 
+    <!-- PAGE 1: HERO -->
+    <div class="page active" id="p-hero">
+      <div class="hero-left">
+        <div class="year-badge"><div class="year-dot"></div>Portfolio · 2026</div>
+        <p class="hero-tag">Web Developer in the Making</p>
+        <h1 class="hero-name">Marmik<br><em>Chourasia</em></h1>
+        <p class="hero-title">BCA Student &nbsp;·&nbsp; Aspiring Frontend Developer</p>
+        <p class="hero-desc">Passionate about crafting beautiful, functional experiences on the web. Currently mastering HTML, CSS &amp; JavaScript — one project at a time, with dreams of building the future at the world's greatest tech companies.</p>
+        <div class="hero-cta">
+          <button class="btn-primary" onclick="goPage(3)">View My Projects</button>
+          <a href="https://www.linkedin.com/in/marmik-chourasia" target="_blank" class="btn-ghost" onclick="showToast('Opening LinkedIn...')">
+            <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37(4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+          <button class="btn-ghost" onclick="goPage(5)">Contact Me</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div>
+          <div class="photo-frame" id="photoFrame">
+            <img src="marmik.png" alt="Marmik Chourasia" />
+          </div>
+          <div class="photo-badge">
+            <div class="badge-inner">
+              <div class="badge-dot"></div>
+              <span class="badge-text">Open to Opportunities</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-hint-page" onclick="goPage(1)">
+        <span>Next Chapter</span><div class="arr">↓</div>
+      </div>
+    </div>
+ 
+    <!-- PAGE 2: ABOUT COLUMN CAROUSEL -->
+    <div class="page" id="p-about">
+      <div style="width:100%;max-width:960px;">
+        <p class="section-tag">About Me</p>
+        <h2 class="section-title">A curious mind building the web</h2>
+        
+        <div class="about-stage">
+          <div class="about-control-hint">
+            <button class="c-nav-btn" onclick="rotateAboutCarousel(-1)">↑</button>
+            <button class="c-nav-btn" onclick="rotateAboutCarousel(1)">↓</button>
+          </div>
+          <div class="about-track" id="aboutTrack">
+            <div class="about-block">
+              <p class="about-block-label">Who I Am</p>
+              <p class="about-block-text">I'm Marmik Chourasia — a BCA student at JD College of Engineering and Management, Nagpur. Deeply passionate about frontend development and creating beautiful digital experiences.</p>
+            </div>
+            <div class="about-block">
+              <p class="about-block-label">What Drives Me</p>
+              <p class="about-block-text">My dream is to become a skilled web developer and contribute to world-class products at companies like Google and Microsoft. Every line of code brings me closer.</p>
+            </div>
+            <div class="about-block">
+              <p class="about-block-label">My Journey</p>
+              <p class="about-block-text">Started with C programming, discovered the power of Python and Java, and now diving deep into the world of web — HTML, CSS, JavaScript. The learning never stops.</p>
+            </div>
+            <div class="about-block">
+              <p class="about-block-label">My Approach</p>
+              <p class="about-block-text">I believe great software is built with patience, curiosity, and an eye for detail. Constantly exploring new technologies and pushing limits in 2026 and beyond.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- PAGE 3: TECHNICAL SKILLS HEXAGON CAROUSEL -->
+    <div class="page" id="p-skills">
+      <div style="width:100%;max-width:960px; position: relative;">
+        <p class="section-tag">Technical Skills</p>
+        <h2 class="section-title">What I work with</h2>
+        
+        <div class="carousel-stage">
+          <div class="carousel-control-wrap">
+            <button class="c-nav-btn" onclick="rotateSkillsCarousel(-1)">&#8592;</button>
+            <button class="c-nav-btn" onclick="rotateSkillsCarousel(1)">&#8594;</button>
+          </div>
+          
+          <div class="carousel-track" id="skillsCarouselTrack">
+            <div class="skill-card">
+              <span class="skill-icon">🌐</span>
+              <div class="skill-name">HTML5</div>
+              <div class="skill-desc">Semantic markup structural logic layout configuration trees.</div>
+              <div class="skill-details-list">
+                <div class="skill-detail-item">Architecture: <span>DOM Tree Optimization</span></div>
+                <div class="skill-detail-item">Focus: <span>Accessibility (ARIA) &amp; SEO</span></div>
+                <div class="skill-detail-item">Standard: <span>W3C Compliant Templates</span></div>
+              </div>
+              <div class="skill-level"><div class="skill-fill" data-w="70"></div></div>
+            </div>
+            <div class="skill-card">
+              <span class="skill-icon">🎨</span>
+              <div class="skill-name">CSS3</div>
+              <div class="skill-desc">Responsive stylesheets, layout frameworks and micro-animations.</div>
+              <div class="skill-details-list">
+                <div class="skill-detail-item">Engines: <span>Grid System / Flexbox Layouts</span></div>
+                <div class="skill-detail-item">Processors: <span>Custom Property Architecture</span></div>
+                <div class="skill-detail-item">Animations: <span>GPU Accelerated Transitions</span></div>
+              </div>
+              <div class="skill-level"><div class="skill-fill" data-w="65"></div></div>
+            </div>
+            <div class="skill-card">
+              <span class="skill-icon">⚡</span>
+              <div class="skill-name">JavaScript</div>
+              <div class="skill-desc">Functional program workflows, DOM manipulation, asynchronous architecture pipelines.</div>
+              <div class="skill-details-list">
+                <div class="skill-detail-item">Concepts: <span>ES6+, Closures, Event Loops</span></div>
+                <div class="skill-detail-item">Asynchronous: <span>Fetch API, Promises, Async/Await</span></div>
+                <div class="skill-detail-item">Paradigm: <span>Event-Driven Interface Logic</span></div>
+              </div>
+              <div class="skill-level"><div class="skill-fill" data-w="55"></div></div>
+            </div>
+            <div class="skill-card">
+              <span class="skill-icon">🐍</span>
+              <div class="skill-name">Python</div>
+              <div class="skill-desc">Automated workflows, string analytics, object-oriented runtime structures.</div>
+              <div class="skill-details-list">
+                <div class="skill-detail-item">Ecosystem: <span>Scripting &amp; Task Automation</span></div>
+                <div class="skill-detail-item">Data Stack: <span>Core Logic, Structural Models</span></div>
+                <div class="skill-detail-item">Tooling: <span>PIP Package Management environment</span></div>
+              </div>
+              <div class="skill-level"><div class="skill-fill" data-w="60"></div></div>
+            </div>
+            <div class="skill-card">
+              <span class="skill-icon">☕</span>
+              <div class="skill-name">Java SE</div>
+              <div class="skill-desc">Object-oriented application architecture paradigms, abstraction compilation layers.</div>
+              <div class="skill-details-list">
+                <div class="skill-detail-item">OOPs Pillars: <span>Inheritance, Polymorphism</span></div>
+                <div class="skill-detail-item">Data Control: <span>Collections Framework, Memory</span></div>
+                <div class="skill-detail-item">Target: <span>Robust Backend Platform Logic</span></div>
+              </div>
+              <div class="skill-level"><div class="skill-fill" data-w="50"></div></div>
+            </div>
+            <div class="skill-card">
+              <span class="skill-icon">⌨️</span>
+              <div class="skill-name">Core C</div>
+              <div class="skill-desc">Low-level algorithm design structures, reference logic allocation layers.</div>
+              <div class="skill-details-list">
+                <div class="skill-detail-item">Memory: <span>Pointer Arithmetic &amp; Addressing</span></div>
+                <div class="skill-detail-item">Structures: <span>Custom Data Models, Matrix Logic</span></div>
+                <div class="skill-detail-item">Foundation: <span>Hardware Optimization Base</span></div>
+              </div>
+              <div class="skill-level"><div class="skill-fill" data-w="75"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- PAGE 4: 3D CAROUSEL PROJECTS WITH HOLO CARDS -->
+    <div class="page" id="p-projects">
+      <div style="width:100%;max-width:960px; position: relative;">
+        <p class="section-tag">My Work</p>
+        <h2 class="section-title">Recent Projects</h2>
+        
+        <div class="carousel-stage">
+          <div class="carousel-control-wrap">
+            <button class="c-nav-btn" onclick="rotateProjectsCarousel(-1)">&#8592;</button>
+            <button class="c-nav-btn" onclick="rotateProjectsCarousel(1)">&#8594;</button>
+          </div>
+          
+          <div class="carousel-track" id="projectsCarouselTrack" style="width: 300px; height: 400px;">
+            <div class="project-card">
+              <div class="project-img-frame">
+                <img src="JAVAPROJECT.png" alt="Smart City Management System" />
+              </div>
+              <div class="project-header">
+                <span class="project-icon">🏙️</span>
+                <span class="project-code-link">Java Backend</span>
+              </div>
+              <div class="project-title">Smart City System</div>
+              <p class="project-desc">An integrated platform designed to optimize urban services. Built using core Java architecture to manage city logistics and infrastructure tracking.</p>
+              <div class="project-tech">
+                <span class="chip chip-teal">Java</span>
+                <span class="chip chip-gold">OOPs</span>
+              </div>
+            </div>
+   
+            <div class="project-card">
+              <div class="project-img-frame">
+                <img src="calculator.png" alt="RGB Lights Calculator" />
+              </div>
+              <div class="project-header">
+                <span class="project-icon">💡</span>
+                <span class="project-code-link">Web Utility</span>
+              </div>
+              <div class="project-title">RGB Lights Calc</div>
+              <p class="project-desc">A specialized dynamic calculator developed to compute setup metrics, energy pull, and custom lighting parameters for precision layouts.</p>
+              <div class="project-tech">
+                <span class="chip chip-teal">HTML</span>
+                <span class="chip chip-rose">CSS</span>
+                <span class="chip chip-sage">JavaScript</span>
+              </div>
+            </div>
+   
+            <div class="project-card">
+              <div class="project-img-frame">
+                <img src="college.png" alt="College Website Replica" />
+              </div>
+              <div class="project-header">
+                <span class="project-icon">🏫</span>
+                <span class="project-code-link">Frontend Clone</span>
+              </div>
+              <div class="project-title">JDCOEM Replica</div>
+              <p class="project-desc">A responsive layout recreation of the official JDCOEM college website portal, focusing on modern web standards and clean styling elements.</p>
+              <div class="project-tech">
+                <span class="chip chip-teal">HTML</span>
+                <span class="chip chip-rose">CSS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- PAGE 5: EDUCATION -->
+    <div class="page" id="p-education">
+      <div style="width:100%;max-width:760px;">
+        <p class="section-tag">Education &amp; Aspirations</p>
+        <h2 class="section-title">Where I'm headed</h2>
+        <div class="edu-card">
+          <div class="edu-degree">Bachelor of Computer Applications</div>
+          <div class="edu-college">JD College of Engineering and Management</div>
+          <div class="edu-status"><div class="status-dot"></div>Currently Pursuing &nbsp;·&nbsp; Nagpur, Maharashtra &nbsp;·&nbsp; 2026</div>
+          <div class="dream-section">
+            <p class="dream-text">"My dream is to become a skilled web developer and work at companies that are shaping the future of technology."</p>
+            <div class="dream-companies">
+              <span class="company-tag">🔵 Google</span>
+              <span class="company-tag">🪟 Microsoft</span>
+              <span class="company-tag">🍎 Apple</span>
+              <span class="company-tag">🌐 Meta</span>
+              <span class="company-tag">✨ Any Great IT Company</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- PAGE 6: CONTACT -->
+    <div class="page" id="p-contact">
+      <div style="width:100%;max-width:760px;">
+        <p class="section-tag">Get In Touch</p>
+        <h2 class="section-title">Let's connect</h2>
+        <div class="contact-grid">
+          <a href="https://www.linkedin.com/in/marmik-chourasia" target="_blank" class="contact-item" onclick="showToast('Opening LinkedIn...')">
+            <div class="contact-icon-wrap li">
+              <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </div>
+            <div><div class="contact-label">LinkedIn</div><div class="contact-value">linkedin.com/in/marmik-chourasia</div></div>
+          </a>
+          <div class="contact-item" onclick="copyEmail()">
+            <div class="contact-icon-wrap">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+            </div>
+            <div><div class="contact-label">Email — click to copy</div><div class="contact-value" id="emailVal">marmikchourasia2015@gmail.com</div></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon-wrap">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            </div>
+            <div><div class="contact-label">Location</div><div class="contact-value">Nagpur, Maharashtra, India</div></div>
+          </div>
+          <a href="https://github.com/marmik" target="_blank" class="contact-item" onclick="showToast('Opening GitHub...')">
+            <div class="contact-icon-wrap">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            </div>
+            <div><div class="contact-label">GitHub</div><div class="contact-value">github.com/marmik</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+  </div><!-- end page-container -->
+ 
+  <!-- Bottom Info Bar -->
+  <div class="info-bar">
+    <div class="info-card">
+      <div class="info-label"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>Status</div>
+      <div class="info-value"><div class="info-chips"><span class="chip chip-teal">BCA Student</span><span class="chip chip-sage">Learning Web Dev</span></div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-label"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-linecap="round"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg>Web Stack</div>
+      <div class="info-value"><div class="info-chips"><span class="chip chip-teal">HTML</span><span class="chip chip-rose">CSS</span><span class="chip chip-sage">JavaScript</span></div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-label"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" stroke-linecap="round" stroke-linejoin="round"/></svg>Languages</div>
+      <div class="info-value"><div class="info-chips"><span class="chip chip-gold">C</span><span class="chip chip-rose">Python</span><span class="chip chip-teal">Java</span></div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-label"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c3 3 9 3 12 0v-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Institution</div>
+      <div class="info-value">JD College of Engg &amp; Mgmt</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3" stroke-linecap="round"/></svg>Year</div>
+      <div class="info-value"><div class="info-chips"><span class="chip chip-gold">2026</span><span class="chip chip-teal">Active</span></div></div>
+    </div>
+  </div>
+ 
+</div><!-- end #app -->
+ 
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toastMsg">Done!</span></div>
+ 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ══════ VINTAGE LENS FILM GRAIN GENERATOR ══════ */
+const grainCanvas = document.getElementById('grain-canvas');
+const gCtx = grainCanvas.getContext('2d');
+function resizeGrain() { grainCanvas.width = innerWidth; grainCanvas.height = innerHeight; }
+window.addEventListener('resize', resizeGrain); resizeGrain();
+
+function renderGrain() {
+  const w = grainCanvas.width, h = grainCanvas.height;
+  const imgData = gCtx.createImageData(w, h);
+  const buffer = new Uint32Array(imgData.data.buffer);
+  for (let i = 0; i < buffer.length; i++) {
+    if (Math.random() > 0.92) {
+      buffer[i] = (Math.random() * 50 << 24) | 0x000000;
+    }
+  }
+  gCtx.putImageData(imgData, 0, 0);
+  requestAnimationFrame(renderGrain);
+}
+renderGrain();
+
+/* ══════ CURSOR EMBER PARTICLES SYSTEM ══════ */
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+function resizeParticles() { pCanvas.width = innerWidth; pCanvas.height = innerHeight; }
+window.addEventListener('resize', resizeParticles); resizeParticles();
+
+let particlesArray = [];
+class CursorEmber {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    this.size = Math.random() * 3 + 1;
+    this.speedX = (Math.random() - 0.5) * 1.5;
+    this.speedY = -Math.random() * 1.2 - 0.4;
+    this.alpha = 1;
+    this.decay = Math.random() * 0.015 + 0.01;
+  }
+  update() { this.x += this.speedX; this.y += this.speedY; this.alpha -= this.decay; }
+  draw() {
+    pCtx.save();
+    pCtx.globalAlpha = this.alpha;
+    pCtx.fillStyle = document.body.classList.contains('ghibli-lens') ? '#dfb15b' : '#6bf2eb';
+    pCtx.beginPath(); pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2); pCtx.fill();
+    pCtx.restore();
+  }
+}
+
+function handleEmberParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  for (let i = 0; i < particlesArray.length; i++) {
+    particlesArray[i].update(); particlesArray[i].draw();
+    if (particlesArray[i].alpha <= 0) { particlesArray.splice(i, 1); i--; }
+  }
+}
+
+/* ══════ PALETTE MODE INTERACTION CONTROLLER ══════ */
+function toggleGhibliLens() {
+  const active = document.body.classList.toggle('ghibli-lens');
+  showToast(active ? '🎞️ Vintage Cinematic Lens Enabled' : '✨ Premium Cyber Minimalist Enabled');
+}
+
+/* ── INTRO PARTICLES ── */
+const pc = document.getElementById('particles');
+const colors = ['#5FC4BE','#C9A96E','#D4847A','#7BAE80','rgba(255,255,255,0.15)'];
+for(let i=0;i<65;i++){
+  const s = document.createElement('span'); const sz = Math.random()*4+1;
+  s.style.cssText = ['width:'+sz+'px','height:'+sz+'px','left:'+Math.random()*100+'%','background:'+colors[Math.floor(Math.random()*colors.length)],'animation-duration:'+(Math.random()*8+8)+'s','animation-delay:'+(Math.random()*4)+'s','top:100%'].join(';');
+  pc.appendChild(s);
+}
+ 
+/* ── INTRO PROGRESS ── */
+let prog = 0; const bar = document.getElementById('introProgress'); const enterBtn = document.getElementById('introEnter');
+const timer = setInterval(()=>{
+  prog = Math.min(prog + Math.random()*6+2, 100); bar.style.width = prog+'%';
+  if(prog>=100){ clearInterval(timer); enterBtn.classList.add('ready'); }
+},50);
+ 
+function enterPortfolio(){
+  document.getElementById('intro').classList.add('hide');
+  
+  // High acceleration kick-off to morph coordinates away into hyperdrive spin space
+  morphFactor = 12.0;
+  setTimeout(() => {
+    morphFactor = 1.0; // Stabilizes background speeds back down to a smooth tracking frame
+  }, 1400);
+
+  const app = document.getElementById('app'); app.style.visibility='visible'; app.classList.add('show');
+  initSkillBars();
+}
+ 
+/* ══════ 3D BACKGROUND (Cute Floating Mini Computers) ══════ */
+const c3 = document.getElementById('canvas3d'); const renderer = new THREE.WebGLRenderer({canvas:c3,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.setClearColor(0x07090e,1);
+
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x07090e, 0.08);
+const cam = new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,100); cam.position.set(0,0,9);
+
+scene.add(new THREE.AmbientLight(0x0b0f19,1.5));
+const dl=new THREE.DirectionalLight(0xE5C180,1.2); dl.position.set(6,6,4); scene.add(dl);
+const pl=new THREE.PointLight(0x6bf2eb,1.5,25); pl.position.set(-6,3,5); scene.add(pl);
+
+const mats=[
+  new THREE.MeshPhysicalMaterial({color:0x6bf2eb,wireframe:true,roughness:0.3,metalness:0.8,clearcoat:1.0}),
+  new THREE.MeshPhysicalMaterial({color:0xE5C180,wireframe:true,roughness:0.2,metalness:0.9}),
+  new THREE.MeshPhysicalMaterial({color:0xECA197,wireframe:true,roughness:0.4}),
+  new THREE.MeshPhysicalMaterial({color:0x94d19a,wireframe:true})
+];
+
+function createMiniComputer(material) {
+  const compGroup = new THREE.Group();
+  const mainCaseGeo = new THREE.BoxGeometry(0.8, 0.7, 0.6);
+  const mainCase = new THREE.Mesh(mainCaseGeo, material);
+  compGroup.add(mainCase);
+  const screenGeo = new THREE.BoxGeometry(0.65, 0.52, 0.05);
+  const screen = new THREE.Mesh(screenGeo, material);
+  screen.position.set(0, 0.02, 0.31);
+  compGroup.add(screen);
+  const baseGeo = new THREE.BoxGeometry(0.85, 0.1, 0.7);
+  const base = new THREE.Mesh(baseGeo, material);
+  base.position.set(0, -0.4, 0.15);
+  compGroup.add(base);
+  return compGroup;
+}
+
+let morphFactor = 1.0;
+const shapes = [];
+const computerCount = 8;
+
+for (let i = 0; i < computerCount; i++) {
+  const comp = createMiniComputer(mats[i % 4]);
+  const a = (i / computerCount) * Math.PI * 2;
+  const r = 4.0 + (i % 3) * 1.5;
+  
+  comp.position.set(Math.cos(a) * r, (Math.random() - .5) * 5, (Math.random() - .5) * 4 - 2);
+  comp.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+  
+  scene.add(comp);
+  shapes.push({
+    mesh: comp,
+    rx: (Math.random() - .5) * .004,
+    ry: (Math.random() - .5) * .006,
+    rz: (Math.random() - .5) * .003,
+    fs: Math.random() * .002 + .0008,
+    fo: Math.random() * Math.PI * 2,
+    by: comp.position.y
+  });
+}
+
+const dustGeo = new THREE.BufferGeometry(); const dustCount = 150; const dustArr = new Float32Array(dustCount * 3);
+for(let i=0; i<dustCount*3; i+=3) { dustArr[i] = (Math.random() - 0.5) * 20; dustArr[i+1] = (Math.random() - 0.5) * 15; dustArr[i+2] = (Math.random() - 0.5) * 10; }
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustArr, 3));
+const dustMat = new THREE.PointsMaterial({size: 0.04, color: 0xE5C180, transparent: true, opacity: 0.35});
+const dustPoints = new THREE.Points(dustGeo, dustMat); scene.add(dustPoints);
+
+const bs=new THREE.Mesh(new THREE.SphereGeometry(3.5,32,32),new THREE.MeshPhongMaterial({color:0x6bf2eb,wireframe:true,opacity:0.03,transparent:true}));
+bs.position.set(4,0,-5); scene.add(bs);
+
+/* ══════ MOUSE INTERACTION ENGINE PASS ══════ */
+let mx=0,my=0, mouseRawX=0, mouseRawY=0;
+document.addEventListener('mousemove',e=>{
+  mouseRawX = e.clientX; mouseRawY = e.clientY;
+  mx=(e.clientX/innerWidth-.5)*2; my=(e.clientY/innerHeight-.5)*2;
+  document.body.style.setProperty('--mx', e.clientX + 'px');
+  document.body.style.setProperty('--my', e.clientY + 'px');
+  
+  if (Math.random() > 0.25) { particlesArray.push(new CursorEmber(mouseRawX, mouseRawY)); }
+});
+
+/* ══════ CUTE DOODLE LOGIC ══════ */
+const doodles = [
+  { id: 'doodle1', x: innerWidth * 0.15, y: innerHeight * 0.25, vx: 0.4, vy: 0.3, baseScale: 1 },
+  { id: 'doodle2', x: innerWidth * 0.75, y: innerHeight * 0.15, vx: -0.3, vy: 0.5, baseScale: 1 },
+  { id: 'doodle3', x: innerWidth * 0.45, y: innerHeight * 0.75, vx: 0.5, vy: -0.3, baseScale: 1 }
+];
+
+function updateDoodles(tickTime) {
+  doodles.forEach((d, index) => {
+    const el = document.getElementById(d.id); if (!el) return;
+    d.x += d.vx; d.y += d.vy;
+    if (d.x < 40 || d.x > innerWidth - 80) d.vx *= -1;
+    if (d.y < 40 || d.y > innerHeight - 140) d.vy *= -1;
+
+    const dx = d.x - mouseRawX; const dy = d.y - mouseRawY; const dist = Math.sqrt(dx * dx + dy * dy);
+    let forceX = 0, forceY = 0; if (dist < 160) { forceX = (dx / dist) * 3; forceY = (dy / dist) * 3; }
+    d.x += forceX; d.y += forceY;
+
+    const wave = Math.sin(tickTime * 2 + index) * 6; const rotateWave = Math.sin(tickTime * 0.5 + index) * 15;
+    el.style.transform = `translate3d(${d.x}px, ${d.y + wave}px, 0) rotate(${rotateWave}deg) scale(${d.baseScale})`;
+  });
+}
+
+let tick=0;
+(function anim(){
+  requestAnimationFrame(anim); tick+=0.01;
+  
+  const lensSpeedScale = document.body.classList.contains('ghibli-lens') ? 0.35 : 1.0;
+  
+  shapes.forEach(s=>{
+    s.mesh.rotation.x += s.rx * morphFactor * lensSpeedScale;
+    s.mesh.rotation.y += s.ry * morphFactor * lensSpeedScale;
+    s.mesh.position.y = s.by + Math.sin(tick * s.fs * 100 + s.fo) * .4;
+  });
+  bs.rotation.y+=0.001 * lensSpeedScale; bs.rotation.x+=0.0005 * lensSpeedScale;
+  dustPoints.rotation.y += 0.0004; dustPoints.rotation.x += 0.0002;
+  cam.position.x+=(mx*.6-cam.position.x)*.02; cam.position.y+=(-my*.5-cam.position.y)*.02;
+  cam.lookAt(0,0,0);
+  
+  updateDoodles(tick);
+  handleEmberParticles();
+  renderer.render(scene,cam);
+})();
+
+window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+ 
+/* ══════ FLIP-BOOK PAGE NAVIGATION ENGINE ══════ */
+const pages=['p-hero','p-about','p-skills','p-projects','p-education','p-contact'];
+let currentPage=0; const navBtns=document.querySelectorAll('.nav-btn'); const piDots=document.querySelectorAll('.pi-dot');
+ 
+function goPage(n){
+  if(n<0||n>=pages.length||n===currentPage) return;
+  const prev=document.getElementById(pages[currentPage]);
+  prev.classList.remove('active'); prev.classList.add('exit-to-left');
+  
+  morphFactor = 6.5;
+  setTimeout(() => { morphFactor = 1.0; }, 750);
+  setTimeout(()=>{ prev.classList.remove('exit-to-left'); },1000);
+  
+  currentPage=n; const next=document.getElementById(pages[currentPage]);
+  setTimeout(()=>{ next.classList.add('active'); },80);
+
+  navBtns.forEach((b,i)=>b.classList.toggle('active',i===n));
+  piDots.forEach((d,i)=>d.classList.toggle('active',i===n));
+  document.getElementById('prevBtn').disabled=n===0;
+  document.getElementById('nextBtn').disabled=n===pages.length-1;
+  if(n===2) setTimeout(initSkillBars,400);
+}
+ 
+/* ══════ SKILL BARS ══════ */
+let skillsDone=false;
+function initSkillBars(){
+  if(skillsDone) return; skillsDone=true;
+  document.querySelectorAll('.skill-fill[data-w]').forEach(b=>{ setTimeout(()=>{b.style.width=b.dataset.w+'%';},250); });
+}
+ 
+/* ══════ KEYBOARD NAV ══════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') goPage(currentPage+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') goPage(currentPage-1);
+});
+ 
+/* ── PHOTO TILT ── */
+const frame=document.getElementById('photoFrame');
+if(frame){
+  frame.addEventListener('mousemove',e=>{
+    const r=frame.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    frame.style.transform='perspective(1000px) rotateY('+(x*14)+'deg) rotateX('+(-y*10)+'deg) scale(1.02)';
+  });
+  frame.style.transition='transform 0.15s ease-out, border-color 0.4s, box-shadow 0.4s';
+  frame.addEventListener('mouseleave',()=>{frame.style.transform='perspective(1000px) rotateY(-8deg) rotateX(4deg) scale(1)';});
+}
+
+/* ══════ DOUBLE GALLERY 3D CAROUSEL CONTROLLER RING ══════ */
+let aboutCarouselRouteDeg = 0; let skillsCarouselRouteDeg = 0; let projectsCarouselRouteDeg = 0;
+
+function rotateAboutCarousel(direction) {
+  aboutCarouselRouteDeg -= direction * 90;
+  document.getElementById('aboutTrack').style.transform = `rotateX(${aboutCarouselRouteDeg}deg)`;
+}
+function rotateSkillsCarousel(direction) {
+  skillsCarouselRouteDeg -= direction * 60;
+  document.getElementById('skillsCarouselTrack').style.transform = `rotateY(${skillsCarouselRouteDeg}deg)`;
+}
+function rotateProjectsCarousel(direction) {
+  projectsCarouselRouteDeg -= direction * 120;
+  document.getElementById('projectsCarouselTrack').style.transform = `rotateY(${projectsCarouselRouteDeg}deg)`;
+}
+
+/* ══════ HOLOGRAPHIC REFLECTION GLARE ENGINE ══════ */
+document.querySelectorAll('.project-card, .skill-card, .about-block').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+    card.style.setProperty('--holo-x', `${(x / rect.width) * 100}%`); card.style.setProperty('--holo-y', `${(y / rect.height) * 100}%`);
+  });
+});
+ 
+/* ══════ TOAST ══════ */
+let toastT=null;
+function showToast(msg){
+  const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=msg; t.classList.add('show');
+  if(toastT) clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+ 
+/* ══════ COPY EMAIL ══════ */
+function copyEmail(){
+  const e=document.getElementById('emailVal').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(e).then(()=>showToast('📋 Email copied to clipboard!'));}
+  else{const t=document.createElement('textarea');t.value=e;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);showToast('📋 Email copied!');}
+}
+</script>
+</body>
+</html>
